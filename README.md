@@ -11,14 +11,25 @@ Online reporting and management system for Kenya's Court Users' Committees (CUCs
   - searchable county field (type-ahead over the 47 counties)
   - levels spelled out (High Court station, Magistrate station, Specialised court, County CUC)
   - institutions-represented multi-select (Judiciary, ODPP, NPS, KPS, PACS, DCS, AG/DOJ, LSK, CSO, Community, Other)
-- Bulk import of CUCs from a Kobo / Excel export (upload, preview, confirm) - one row per CUC
+- Bulk import on the same page as the single-CUC form: download a template, fill it, upload it;
+  clean rows are added in the background and messy rows are reported back
 - Dashboard shell with live counts
 
-### Import file columns (one row per CUC)
-`name · county · level · station · chair · members · institutions · status`
-- `institutions`: separate several with a comma or semicolon (e.g. "Judiciary; ODPP; NPS")
-- `level`: High Court station / Magistrate station / Specialised court / County CUC
-- rows with an unknown county or level are reported and skipped, not imported
+### The import template
+`/cucs/template.xlsx` is a ready-made Excel template (bundled with the Worker). It has drop-downs for
+county (47), level (4), status, and a Yes/No column for each institution, so field staff pick from lists
+rather than typing free text.
+
+Columns: `name · county · level · station · chair · members · status` followed by one column per
+institution (Judiciary, ODPP, Police (NPS), Prisons (KPS), Probation (PACS), Children services (DCS),
+Office of the AG / DOJ, Law Society / Bar, Civil society, Community / special-interest rep, Other).
+
+On upload the system first checks it is the right template (name / county / level columns present),
+then imports every clean row and lists any skipped rows (unknown county or unrecognised level).
+A single free-text `institutions` column (comma/semicolon separated) is also accepted, for Kobo exports
+that use that shape.
+
+To regenerate the template: `python3 scripts/gen_template.py` (requires `openpyxl`).
 
 ## Roadmap (next commits)
 - Uniform minutes template (fill online, or download, complete offline and upload)

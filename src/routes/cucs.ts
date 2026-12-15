@@ -12,6 +12,7 @@ import {
   decodeInstitutions,
   institutionLabel,
 } from '../constants';
+import TEMPLATE_XLSX from '../template.xlsx';
 
 const r = new Hono<{ Bindings: Env; Variables: Variables }>();
 
@@ -83,21 +84,19 @@ r.get('/', async (c) => {
   return c.html(
     layout({ title: 'CUC Registry', user, active: 'cucs' }, html`<header class="top">
         <h1>CUC Registry</h1>
-        ${add
-          ? html`<a class="btn" style="background:#eef4f2;color:#0f5c4c;margin-right:8px" href="/cucs/import">Import from XLS</a><a class="btn" href="/cucs/new">+ Register CUC</a>`
-          : ''}
+        ${add ? html`<a class="btn" href="/cucs/new">+ Add / import CUCs</a>` : ''}
       </header>
       <div class="wrap">
         <p class="lead">Every Court Users' Committee profiled - county, station, level, institutions represented and membership.</p>
         <div class="card"><table>
           <thead><tr><th>CUC</th><th>County</th><th>Level</th><th>Station</th><th>Institutions</th><th>Members</th><th>Status</th></tr></thead>
-          <tbody>${rows.length ? rows : html`<tr><td colspan="7" class="sub">No CUCs yet.${add ? ' Register one, or import a list from XLS.' : ''}</td></tr>`}</tbody>
+          <tbody>${rows.length ? rows : html`<tr><td colspan="7" class="sub">No CUCs yet.${add ? ' Add one below, or import a filled template.' : ''}</td></tr>`}</tbody>
         </table></div>
       </div>`),
   );
 });
 
-// ---- Register one CUC ----
+// ---- Combined add / import page ----
 r.get('/new', async (c) => {
   const user = c.get('user')!;
   if (!canManage(user)) return c.redirect('/cucs');
@@ -106,34 +105,61 @@ r.get('/new', async (c) => {
   const err = c.req.query('error');
 
   return c.html(
-    layout({ title: 'Register CUC', user, active: 'cucs' }, html`<header class="top"><h1>Register a CUC</h1></header>
-      <div class="wrap"><div class="card" style="max-width:560px">
-        ${err === 'county' ? html`<div class="err" style="margin:12px 12px 0">Pick a county from the list.</div>` : ''}
-        <form method="post" action="/cucs">
-          <label>CUC name<input name="name" required placeholder="e.g. Garissa Magistrate CUC" /></label>
-          <label>County<input name="county" list="counties" required placeholder="Start typing a county..." autocomplete="off" />
-            <datalist id="counties">${countyOptions}</datalist>
-          </label>
-          <label>Level<select name="level">
-            ${LEVELS.map((l) => html`<option>${l}</option>`)}
-          </select></label>
-          <label>Station / court<input name="station" placeholder="e.g. Garissa Law Courts" /></label>
-          <label style="margin-bottom:6px">Institutions represented</label>
-          <div class="checks">
-            ${INSTITUTIONS.map(
-              (i) => html`<label class="chk"><input type="checkbox" name="institutions" value="${i.code}" /> ${i.label}</label>`,
-            )}
-          </div>
-          <div class="row">
-            <label>Chair<input name="chair" /></label>
-            <label>Members<input type="number" name="members" min="0" /></label>
-          </div>
-          <button class="btn" type="submit">Save CUC</button>
-        </form>
-      </div></div>`),
+    layout({ title: 'Add / import CUCs', user, active: 'cucs' }, html`<header class="top"><h1>Add / import CUCs</h1></header>
+      <div class="wrap">
+
+        <!-- Bulk import -->
+        <div class="card" style="max-width:620px"><div style="padding:12px">
+          <h3 style="margin:0 0 4px;font-size:14.5px">Import many CUCs</h3>
+          <p class="sub" style="margin:0 0 10px">Download the template, fill it (county, level, status and each institution are drop-downs), then upload it. Clean rows are added automatically and anything messy is reported back.</p>
+          <a class="btn" href="/cucs/template.xlsx" style="background:#eef4f2;color:#0f5c4c">⬇ Download template (.xlsx)</a>
+          <form method="post" action="/cucs/import" enctype="multipart/form-data" style="margin-top:12px">
+            <div class="filebox"><input type="file" name="file" accept=".xlsx,.xls,.csv" required /></div>
+            <button class="btn" type="submit">Upload filled template</button>
+          </form>
+        </div></div>
+
+        <!-- Single CUC -->
+        <div class="card" style="max-width:620px">
+          ${err === 'county' ? html`<div class="err" style="margin:12px 12px 0">Pick a county from the list.</div>` : ''}
+          <div style="padding:12px 12px 0"><h3 style="margin:0 0 2px;font-size:14.5px">Or add one CUC</h3></div>
+          <form method="post" action="/cucs">
+            <label>CUC name<input name="name" required placeholder="e.g. Garissa Magistrate CUC" /></label>
+            <label>County<input name="county" list="counties" required placeholder="Start typing a county..." autocomplete="off" />
+              <datalist id="counties">${countyOptions}</datalist>
+            </label>
+            <label>Level<select name="level">${LEVELS.map((l) => html`<option>${l}</option>`)}</select></label>
+            <label>Station / court<input name="station" placeholder="e.g. Garissa Law Courts" /></label>
+            <label style="margin-bottom:6px">Institutions represented</label>
+            <div class="checks">
+              ${INSTITUTIONS.map(
+                (i) => html`<label class="chk"><input type="checkbox" name="institutions" value="${i.code}" /> ${i.label}</label>`,
+              )}
+            </div>
+            <div class="row">
+              <label>Chair<input name="chair" /></label>
+              <label>Members<input type="number" name="members" min="0" /></label>
+            </div>
+            <button class="btn" type="submit">Save CUC</button>
+          </form>
+        </div>
+      </div>`),
   );
 });
 
+// ---- Download the template ----
+r.get('/template.xlsx', (c) => {
+  const user = c.get('user')!;
+  if (!canManage(user)) return c.redirect('/cucs');
+  return new Response(TEMPLATE_XLSX, {
+    headers: {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      'Content-Disposition': 'attachment; filename="cuc-registry-template.xlsx"',
+    },
+  });
+});
+
+// ---- Create one CUC ----
 r.post('/', async (c) => {
   const user = c.get('user')!;
   if (!canManage(user)) return c.redirect('/cucs');
@@ -149,7 +175,6 @@ r.post('/', async (c) => {
     asStrings(b.institutions).map((code) => resolveInstitution(code) || '').filter(Boolean),
   );
 
-  // Resolve county by name. County coordinators are pinned to their own county.
   let countyId: number | null = null;
   if (user.role === 'county' && user.county_id) {
     countyId = user.county_id;
@@ -170,41 +195,25 @@ r.post('/', async (c) => {
   return c.redirect('/cucs');
 });
 
-// ---- Bulk import from XLS / Kobo export ----
-interface ParsedCuc {
-  name: string;
-  county: string;
-  county_id: number;
-  level: string;
-  station: string | null;
-  chair: string | null;
-  members: number | null;
-  institutions: string;
-  status: string;
-}
+// ---- Import a filled template (validate -> import clean rows -> report) ----
+const TRUTHY = new Set(['yes', 'y', 'true', '1', 'x', '✓', 'present']);
 
-function importForm(user: User, message?: unknown) {
+function reportPage(user: User, imported: number, skipped: { row: number; reason: string }[], note?: unknown) {
+  const list = skipped.slice(0, 50).map((e) => html`<li>Row ${e.row}: ${e.reason}</li>`);
   return layout(
-    { title: 'Import CUCs', user, active: 'cucs' },
-    html`<header class="top"><h1>Import CUCs from XLS</h1></header>
-      <div class="wrap"><div class="card" style="max-width:640px"><div style="padding:12px">
-        ${message ?? ''}
-        <p class="sub">Upload the exported Kobo / Excel file. One row per CUC. Expected columns (header names, any order):</p>
-        <div class="cols">name · county · level · station · chair · members · institutions · status</div>
-        <p class="sub"><b>institutions</b>: separate several with a comma or semicolon (e.g. "Judiciary; ODPP; NPS"). <b>level</b>: one of ${LEVELS.join(', ')}. <b>county</b>: any of the 47 counties.</p>
-        <form method="post" action="/cucs/import" enctype="multipart/form-data">
-          <div class="filebox"><input type="file" name="file" accept=".xlsx,.xls,.csv" required /></div>
-          <button class="btn" type="submit">Upload &amp; preview</button>
-        </form>
-      </div></div></div>`,
+    { title: 'Import report', user, active: 'cucs' },
+    html`<header class="top"><h1>Import report</h1></header>
+      <div class="wrap">
+        ${note ?? ''}
+        ${imported > 0 ? html`<div class="ok">Added ${imported} CUC(s) to the registry.</div>` : ''}
+        ${skipped.length
+          ? html`<div class="card" style="padding:12px"><b style="font-size:13px">${skipped.length} row(s) skipped</b>
+              <ul class="sub">${list}</ul>${skipped.length > 50 ? html`<p class="sub">...and ${skipped.length - 50} more.</p>` : ''}</div>`
+          : html`<p class="sub">No problem rows.</p>`}
+        <p style="margin-top:14px"><a class="btn" href="/cucs">View the registry</a> <a href="/cucs/new" style="margin-left:10px">Import another</a></p>
+      </div>`,
   );
 }
-
-r.get('/import', (c) => {
-  const user = c.get('user')!;
-  if (!canManage(user)) return c.redirect('/cucs');
-  return c.html(importForm(user));
-});
 
 r.post('/import', async (c) => {
   const user = c.get('user')!;
@@ -212,7 +221,9 @@ r.post('/import', async (c) => {
 
   const body = await c.req.parseBody();
   const file = body.file;
-  if (!(file instanceof File)) return c.html(importForm(user, html`<div class="err">No file received. Choose a file and try again.</div>`));
+  if (!(file instanceof File)) {
+    return c.html(reportPage(user, 0, [], html`<div class="err">No file received. <a href="/cucs/new">Try again</a>.</div>`));
+  }
 
   let records: Record<string, unknown>[];
   try {
@@ -221,18 +232,36 @@ r.post('/import', async (c) => {
     const sheet = wb.Sheets[wb.SheetNames[0]];
     records = XLSX.utils.sheet_to_json<Record<string, unknown>>(sheet, { defval: '', raw: false });
   } catch {
-    return c.html(importForm(user, html`<div class="err">Could not read that file. Make sure it is a valid .xlsx, .xls or .csv.</div>`));
+    return c.html(reportPage(user, 0, [], html`<div class="err">Could not read that file. Make sure it is the .xlsx template. <a href="/cucs/new">Back</a>.</div>`));
   }
 
-  // County lookup
+  // Check it is the correct template: the header row must carry name, county and level.
+  const headerKeys = new Set(records.length ? Object.keys(records[0]).map((k) => k.trim().toLowerCase()) : []);
+  const hasHeaders = ['name', 'county', 'level'].every((h) => headerKeys.has(h));
+  if (!records.length || !hasHeaders) {
+    return c.html(
+      reportPage(user, 0, [], html`<div class="err">This doesn't look like the CUC template (missing the name / county / level columns). Download the template and fill that. <a href="/cucs/new">Back</a>.</div>`),
+    );
+  }
+
   const { results: counties } = await c.env.DB.prepare('SELECT id, name FROM counties').all<{ id: number; name: string }>();
   const countyByName = new Map(counties.map((co) => [co.name.toLowerCase(), co.id]));
+  const baseKeys = new Set(['name', 'cuc', 'cuc name', 'county', 'level', 'station', 'court', 'chair', 'members', 'status', 'institutions']);
 
-  const valid: ParsedCuc[] = [];
-  const errors: { row: number; reason: string }[] = [];
+  const valid: {
+    name: string;
+    county_id: number;
+    level: string;
+    station: string | null;
+    chair: string | null;
+    members: number | null;
+    institutions: string;
+    status: string;
+  }[] = [];
+  const skipped: { row: number; reason: string }[] = [];
 
   records.forEach((raw, idx) => {
-    const rowNo = idx + 2; // +1 header, +1 for 1-based
+    const rowNo = idx + 2;
     const row: Record<string, string> = {};
     for (const k of Object.keys(raw)) row[k.trim().toLowerCase()] = String(raw[k] ?? '').trim();
     const get = (...keys: string[]) => {
@@ -241,97 +270,53 @@ r.post('/import', async (c) => {
     };
 
     const name = get('name', 'cuc', 'cuc name');
+    if (!name) return; // silently skip fully blank rows
     const countyName = get('county');
-    const levelRaw = get('level');
-    if (!name) {
-      errors.push({ row: rowNo, reason: 'missing CUC name' });
-      return;
-    }
     const countyId = countyByName.get(countyName.toLowerCase());
     if (!countyId) {
-      errors.push({ row: rowNo, reason: `unknown county "${countyName || '(blank)'}"` });
+      skipped.push({ row: rowNo, reason: `unknown county "${countyName || '(blank)'}"` });
       return;
     }
-    const level = normalizeLevel(levelRaw);
+    const level = normalizeLevel(get('level'));
     if (!level) {
-      errors.push({ row: rowNo, reason: `unrecognised level "${levelRaw || '(blank)'}"` });
+      skipped.push({ row: rowNo, reason: `unrecognised level "${get('level') || '(blank)'}"` });
       return;
     }
-    const instTokens = get('institutions').split(/[;,]/).map((s) => s.trim()).filter(Boolean);
-    const institutions = encodeInstitutions(instTokens.map((t) => resolveInstitution(t) || '').filter(Boolean));
+
+    // Institutions: a single list cell and/or per-institution Yes/No columns.
+    const codes: string[] = [];
+    const single = get('institutions');
+    if (single) single.split(/[;,]/).forEach((t) => { const code = resolveInstitution(t); if (code) codes.push(code); });
+    for (const key of Object.keys(row)) {
+      if (baseKeys.has(key)) continue;
+      const code = resolveInstitution(key);
+      if (code && TRUTHY.has(row[key].toLowerCase())) codes.push(code);
+    }
+
     const membersRaw = get('members');
     const members = membersRaw ? parseInt(membersRaw, 10) : null;
-    const status = get('status').toLowerCase() === 'inactive' ? 'inactive' : 'active';
-
     valid.push({
       name,
-      county: countyName,
       county_id: countyId,
       level,
       station: get('station', 'court') || null,
       chair: get('chair') || null,
       members: members !== null && !Number.isNaN(members) ? members : null,
-      institutions,
-      status,
+      institutions: encodeInstitutions(codes),
+      status: get('status').toLowerCase() === 'inactive' ? 'inactive' : 'active',
     });
   });
 
-  const sample = valid.slice(0, 8).map(
-    (v) => html`<tr><td>${v.name}</td><td>${v.county}</td><td>${v.level}</td><td>${v.station ?? ''}</td></tr>`,
-  );
-  const errList = errors.slice(0, 20).map((e) => html`<li>Row ${e.row}: ${e.reason}</li>`);
-
-  return c.html(
-    layout({ title: 'Import preview', user, active: 'cucs' }, html`<header class="top"><h1>Import preview</h1></header>
-      <div class="wrap">
-        <p class="lead"><b>${valid.length}</b> CUCs ready to import${errors.length ? html` · <span style="color:#a6382a">${errors.length} row(s) with problems (skipped)</span>` : ''}.</p>
-        ${errors.length
-          ? html`<div class="card" style="padding:12px"><b style="font-size:13px">Rows that will be skipped</b><ul class="sub">${errList}</ul>${errors.length > 20 ? html`<p class="sub">...and ${errors.length - 20} more.</p>` : ''}</div>`
-          : ''}
-        ${valid.length
-          ? html`<div class="card"><table>
-              <thead><tr><th>CUC</th><th>County</th><th>Level</th><th>Station</th></tr></thead>
-              <tbody>${sample}</tbody>
-            </table></div>
-            ${valid.length > 8 ? html`<p class="sub">Showing the first 8 of ${valid.length}.</p>` : ''}
-            <form method="post" action="/cucs/import/confirm" style="margin-top:14px">
-              <input type="hidden" name="payload" value="${JSON.stringify(valid)}" />
-              <button class="btn" type="submit">Import ${valid.length} CUCs</button>
-              <a href="/cucs/import" style="margin-left:10px">Cancel</a>
-            </form>`
-          : html`<div class="err">Nothing to import. Fix the file and upload again. <a href="/cucs/import">Back</a></div>`}
-      </div>`),
-  );
-});
-
-r.post('/import/confirm', async (c) => {
-  const user = c.get('user')!;
-  if (!canManage(user)) return c.redirect('/cucs');
-  const b = await c.req.parseBody();
-
-  let rows: ParsedCuc[];
-  try {
-    rows = JSON.parse(String(b.payload || '[]')) as ParsedCuc[];
-  } catch {
-    return c.redirect('/cucs/import');
-  }
-  const clean = rows.filter((r2) => r2 && r2.name && r2.county_id);
-  if (clean.length) {
-    const stmts = clean.map((r2) =>
+  if (valid.length) {
+    const stmts = valid.map((v) =>
       c.env.DB.prepare(
         'INSERT INTO cucs (name, county_id, level, station, chair, members, institutions, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-      ).bind(r2.name, r2.county_id, r2.level, r2.station, r2.chair, r2.members, r2.institutions, r2.status),
+      ).bind(v.name, v.county_id, v.level, v.station, v.chair, v.members, v.institutions, v.status),
     );
     await c.env.DB.batch(stmts);
   }
 
-  return c.html(
-    layout({ title: 'Imported', user, active: 'cucs' }, html`<header class="top"><h1>Import complete</h1></header>
-      <div class="wrap">
-        <div class="ok">Imported ${clean.length} CUC(s).</div>
-        <a class="btn" href="/cucs">View the registry</a>
-      </div>`),
-  );
+  return c.html(reportPage(user, valid.length, skipped));
 });
 
 export default r;
