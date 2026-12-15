@@ -26,8 +26,8 @@ crons = ["0 6 * * *"]
 [vars]
 APP_NAME = "CUC Connect"
 
-# Bundle the .xlsx registry template as an ArrayBuffer import.
+# Bundle the .xlsx / .docx templates as ArrayBuffer imports.
 [[rules]]
 type = "Data"
-globs = ["**/*.xlsx"]
+globs = ["**/*.xlsx", "**/*.docx"]
 fallthrough = true

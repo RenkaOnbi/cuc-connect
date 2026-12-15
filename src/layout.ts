@@ -46,7 +46,8 @@ body.auth{display:flex;align-items:center;justify-content:center;min-height:100v
 .authbox h1{font-size:20px;margin:0 0 4px;color:#0f5c4c}
 .authbox .sub{margin:0 0 16px}
 .authbox label,.card label{display:block;font-size:12.5px;font-weight:600;margin:0 0 10px}
-.authbox input,.card input,.card select{width:100%;padding:9px 11px;border:1px solid #d9e0e6;border-radius:8px;font-size:13px;margin-top:5px;font-family:inherit}
+.authbox input,.card input,.card select,.card textarea{width:100%;padding:9px 11px;border:1px solid #d9e0e6;border-radius:8px;font-size:13px;margin-top:5px;font-family:inherit}
+.card textarea{resize:vertical;line-height:1.45}
 .card form{padding:12px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .err{background:#f8e0dc;color:#a6382a;padding:9px 12px;border-radius:8px;font-size:12.5px;margin-bottom:12px}
@@ -72,7 +73,7 @@ export function layout(opts: { title: string; user: User | null; active?: string
         <nav class="nav">
           <a href="/" class="${active === 'dash' ? 'on' : ''}">Dashboard</a>
           <a href="/cucs" class="${active === 'cucs' ? 'on' : ''}">CUC Registry</a>
-          <span class="soon">Minutes &amp; Reports</span>
+          <a href="/reports" class="${active === 'reports' ? 'on' : ''}">Minutes &amp; Reports</a>
           <span class="soon">Training Partners</span>
           <span class="soon">Needs Assessment</span>
         </nav>

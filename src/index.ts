@@ -5,6 +5,7 @@ import { getUserFromToken } from './auth';
 import authRoutes from './routes/auth';
 import dashboardRoutes from './routes/dashboard';
 import cucRoutes from './routes/cucs';
+import reportRoutes from './routes/reports';
 
 const app = new Hono<{ Bindings: Env; Variables: Variables }>();
 
@@ -16,6 +17,7 @@ app.use('*', async (c, next) => {
 });
 
 app.route('/cucs', cucRoutes);
+app.route('/reports', reportRoutes);
 app.route('/', authRoutes);
 app.route('/', dashboardRoutes);
 

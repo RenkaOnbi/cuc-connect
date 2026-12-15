@@ -13,6 +13,9 @@ Online reporting and management system for Kenya's Court Users' Committees (CUCs
   - institutions-represented multi-select (Judiciary, ODPP, NPS, KPS, PACS, DCS, AG/DOJ, LSK, CSO, Community, Other)
 - Bulk import on the same page as the single-CUC form: download a template, fill it, upload it;
   clean rows are added in the background and messy rows are reported back
+- Minutes & Reports: submit a quarterly report as free text (no wording rules); a downloadable
+  Word template to draft offline, then paste the text in (no file upload back); each submission
+  gets a reference and an instant acknowledgement; reports are listed and viewable, scoped by role
 - Dashboard shell with live counts
 
 ### The import template
@@ -32,7 +35,6 @@ that use that shape.
 To regenerate the template: `python3 scripts/gen_template.py` (requires `openpyxl`).
 
 ## Roadmap (next commits)
-- Uniform minutes template (fill online, or download, complete offline and upload)
 - Training-partner accountability register with auto-reminders (R2 + Cron)
 - Twice-yearly, department-specific needs assessment
 - Analytics dashboard: capability heat-map, flagged patterns, reporting status
