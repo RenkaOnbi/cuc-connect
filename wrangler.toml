@@ -1,0 +1,27 @@
+name = "cuc-connect"
+main = "src/index.ts"
+compatibility_date = "2024-11-01"
+
+# --- Database (Cloudflare D1) ---
+# Create it with:  npx wrangler d1 create cuc-connect
+# then paste the printed database_id below.
+[[d1_databases]]
+binding = "DB"
+database_name = "cuc-connect"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# --- File storage (Cloudflare R2) ---
+# Uncomment once you create a bucket (used by the Minutes & Reports module):
+#   npx wrangler r2 bucket create cuc-connect-uploads
+# [[r2_buckets]]
+# binding = "UPLOADS"
+# bucket_name = "cuc-connect-uploads"
+
+# --- Scheduled jobs (Cron Triggers) ---
+# Daily sweep: trainer-evidence reminders; needs-assessment launch checks.
+[triggers]
+crons = ["0 6 * * *"]
+
+[vars]
+APP_NAME = "CUC Connect"
