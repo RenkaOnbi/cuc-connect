@@ -7,8 +7,18 @@ Online reporting and management system for Kenya's Court Users' Committees (CUCs
 ## What this build covers
 - Email + password sign-in with server-side sessions
 - Three admin levels: National (NCAJ), County, Station - each query is scoped to the user's level
-- CUC registry: list and register committees, with the 47 counties pre-loaded
+- CUC registry aligned to the needs-assessment attributes:
+  - searchable county field (type-ahead over the 47 counties)
+  - levels spelled out (High Court station, Magistrate station, Specialised court, County CUC)
+  - institutions-represented multi-select (Judiciary, ODPP, NPS, KPS, PACS, DCS, AG/DOJ, LSK, CSO, Community, Other)
+- Bulk import of CUCs from a Kobo / Excel export (upload, preview, confirm) - one row per CUC
 - Dashboard shell with live counts
+
+### Import file columns (one row per CUC)
+`name · county · level · station · chair · members · institutions · status`
+- `institutions`: separate several with a comma or semicolon (e.g. "Judiciary; ODPP; NPS")
+- `level`: High Court station / Magistrate station / Specialised court / County CUC
+- rows with an unknown county or level are reported and skipped, not imported
 
 ## Roadmap (next commits)
 - Uniform minutes template (fill online, or download, complete offline and upload)

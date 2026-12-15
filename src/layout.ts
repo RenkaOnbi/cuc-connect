@@ -50,6 +50,14 @@ body.auth{display:flex;align-items:center;justify-content:center;min-height:100v
 .card form{padding:12px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .err{background:#f8e0dc;color:#a6382a;padding:9px 12px;border-radius:8px;font-size:12.5px;margin-bottom:12px}
+.ok{background:#e3f3ea;color:#1e7a4e;padding:9px 12px;border-radius:8px;font-size:12.5px;margin-bottom:12px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;margin:6px 0 12px}
+.chk{display:flex;align-items:center;gap:7px;font-weight:400;font-size:12.5px;margin:0}
+.chk input{width:auto;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:4px}
+.tag{background:#eef4f2;color:#13755f;font-size:10.5px;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.filebox{border:2px dashed #d9e0e6;border-radius:10px;padding:18px;text-align:center;background:#fafbfc;margin:4px 0 12px}
+.cols{font-size:12px;color:#5b6b7b;background:#f4f6f8;border-radius:8px;padding:10px 12px;margin:4px 0 12px;font-family:ui-monospace,Menlo,monospace}
 `;
 
 function roleLabel(r: Role): string {

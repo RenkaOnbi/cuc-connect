@@ -11,10 +11,11 @@ CREATE TABLE cucs (
   id         INTEGER PRIMARY KEY AUTOINCREMENT,
   name       TEXT NOT NULL,
   county_id  INTEGER NOT NULL REFERENCES counties(id),
-  level      TEXT NOT NULL CHECK (level IN ('High Court','Magistrate','Specialised','County')),
+  level      TEXT NOT NULL CHECK (level IN ('High Court station','Magistrate station','Specialised court','County CUC')),
   station    TEXT,
   chair      TEXT,
   members    INTEGER,
+  institutions TEXT NOT NULL DEFAULT '',   -- comma-wrapped institution codes, e.g. ',JUD,ODPP,NPS,'
   status     TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','inactive')),
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
